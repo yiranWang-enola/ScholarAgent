@@ -1,0 +1,11 @@
+[server]
+port = 8521
+enableStaticServing = true
+
+[theme]
+base = "light"
+primaryColor = "#286450"
+backgroundColor = "#FBF8F0"
+secondaryBackgroundColor = "#F1EDE1"
+textColor = "#243D34"
+font = "sans serif"

@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'">
+  <meta name="theme-color" content="#12342e">
+  <title>智研 · 科研工作台</title>
+  <link rel="stylesheet" href="/assets/studio.css?v=78a0fe017a0c">
+  <script type="module" src="/assets/studio.js?v=1716fc8ff246"></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="智研科研工作台首页">
+      <span class="brand-icon" aria-hidden="true">智</span>
+      <span><b>智研</b><small>科研工作台</small></span>
+    </a>
+    <nav aria-label="工作台导航">
+      <button type="button" data-open="history">历史研究</button>
+      <button type="button" data-open="report">科研报告</button>
+      <button type="button" id="fullscreen">全屏</button>
+    </nav>
+    <button type="button" class="primary" data-open="research"><span aria-hidden="true">＋</span> 新建研究</button>
+  </header>
+
+  <main class="workspace" aria-label="科研协作场景">
+    <div class="scene">
+      <img src="/assets/research-studio.webp" alt="等距视角的科研工作室，七名卡通研究人员分别坐在各自工位">
+      <div id="agents" class="stations" aria-label="智能体工位"></div>
+    </div>
+    <div class="dock">
+      <div class="dock-state" data-phase="idle" id="state">
+        <i aria-hidden="true"></i>
+        <div><strong id="phase-label">等待任务</strong><p id="phase-description">从新建研究开始</p></div>
+      </div>
+      <div class="dock-actions">
+        <button id="review-shortcut" type="button" hidden>审核计划</button>
+        <button type="button" data-open="activity">执行记录</button>
+      </div>
+    </div>
+    <div class="toast" id="notice" role="status" aria-live="polite" hidden></div>
+  </main>
+
+  <aside class="panel" id="panel" hidden aria-labelledby="panel-title">
+    <div class="panel-head"><h1 id="panel-title"></h1><button id="close-panel" type="button" aria-label="关闭面板">×</button></div>
+
+    <section id="research" data-panel hidden>
+      <form id="research-form">
+        <label for="query">研究问题</label>
+        <textarea id="query" name="query" required maxlength="5000" placeholder="例如：比较长文档问答中的几种检索方法"></textarea>
+        <fieldset>
+          <legend>研究深度</legend>
+          <div class="segmented">
+            <label><input type="radio" name="depth" value="Quick"><span>快速</span></label>
+            <label><input type="radio" name="depth" value="Standard" checked><span>标准</span></label>
+            <label><input type="radio" name="depth" value="Deep"><span>深入</span></label>
+          </div>
+        </fieldset>
+        <label for="provider">推理模型</label><select id="provider"></select>
+        <p class="muted" id="summary-model"></p>
+        <label for="document">参考文档（PDF，可选）</label>
+        <input type="file" id="document" accept=".pdf,application/pdf" hidden>
+        <button class="file-button" id="pick-file" type="button">选择 PDF</button>
+        <p class="muted" id="selected-file" hidden></p>
+        <label class="check"><input id="review-plans" type="checkbox" checked> 审核初始与补充计划</label>
+        <button id="submit-research" type="submit" class="primary stretch">开始研究</button>
+      </form>
+    </section>
+
+    <section id="review" data-panel hidden>
+      <p id="review-detail" class="review-phase"></p>
+      <details id="review-gap-panel" class="plan-gaps">
+        <summary>评审发现的证据缺口 <span id="review-gap-count"></span></summary>
+        <ul id="review-gaps"></ul>
+      </details>
+      <form id="review-form">
+        <fieldset aria-describedby="plan-limit">
+          <legend>研究问题列表</legend>
+          <div id="plan-items" class="plan-items"></div>
+        </fieldset>
+        <div class="review-actions">
+          <div class="plan-tools">
+            <p class="muted" id="plan-limit"></p>
+            <button type="button" id="add-plan-item">添加任务</button>
+          </div>
+          <div class="actions">
+            <button type="submit" class="primary">确认并继续</button>
+            <button type="button" id="use-plan">采用推荐计划</button>
+            <button type="button" id="cancel-run">结束本次研究</button>
+          </div>
+        </div>
+      </form>
+    </section>
+
+    <section id="history" data-panel hidden>
+      <p id="history-count" class="muted"></p>
+      <div id="history-list" class="history-list"></div>
+      <details><summary>向量索引</summary>
+        <div class="actions">
+          <button type="button" id="index-status">检查索引</button>
+          <button type="button" id="reindex">重新索引历史报告</button>
+        </div>
+        <p id="index-message" class="muted" role="status"></p>
+      </details>
+    </section>
+
+    <section id="activity" data-panel hidden>
+      <div id="station-detail"></div>
+      <h2>本轮检索任务</h2><ol id="task-list"></ol>
+      <h2>运行过程</h2><ol id="event-list" class="activity-list"></ol>
+      <details id="error-panel" class="plan-gaps" hidden>
+        <summary>运行告警 <span id="error-count"></span></summary>
+        <ul id="error-list" class="activity-list"></ul>
+      </details>
+      <div id="memory-details"></div>
+    </section>
+
+    <section id="report" data-panel hidden>
+      <p id="report-context" class="muted"></p>
+      <div id="report-warning"></div>
+      <div class="report-tabs" role="tablist" aria-label="报告内容">
+        <button role="tab" type="button" aria-controls="report-body" data-tab="report-body" aria-selected="true">报告正文</button>
+        <button role="tab" type="button" aria-controls="report-sources" data-tab="report-sources" aria-selected="false">证据来源</button>
+        <button role="tab" type="button" aria-controls="report-plan" data-tab="report-plan" aria-selected="false">研究计划</button>
+        <button role="tab" type="button" aria-controls="report-critique" data-tab="report-critique" aria-selected="false">评审反馈</button>
+      </div>
+      <article id="report-body" role="tabpanel" class="report prose"></article>
+      <div id="report-sources" role="tabpanel" hidden></div>
+      <div id="report-plan" role="tabpanel" hidden></div>
+      <div id="report-critique" role="tabpanel" hidden></div>
+      <div id="report-actions" class="actions" hidden>
+        <button type="button" id="download-md">下载 Markdown</button>
+        <button type="button" id="download-pdf">下载 PDF</button>
+      </div>
+      <form id="followup-form" hidden>
+        <label for="followup">继续追问</label>
+        <textarea id="followup" required maxlength="5000"></textarea>
+        <button type="submit" class="primary">继续研究</button>
+      </form>
+    </section>
+  </aside>
+</body>
+</html>

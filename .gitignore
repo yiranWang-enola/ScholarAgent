@@ -1,0 +1,18 @@
+.venv/
+__pycache__/
+*.pyc
+.env
+data/history.json
+data/vectors/
+data/embedding-models/
+data/ollama-runtime/
+data/ollama-models/
+data/tmp*
+.pytest_cache/
+.streamlit/secrets.toml
+
+# local tool caches / indexes, not part of the project
+.ruff_cache/
+.code-review-graph/
+.codegraph/
+.claude/
